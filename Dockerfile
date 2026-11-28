@@ -1,8 +1,8 @@
-FROM ubuntu:bionic 
-#Latest ubuntu with i386 supported
+FROM ubuntu:24.04
 
-ENV XC32VER v2.41
-ENV MPLABXVER v5.40
+ENV XC32VER=v2.41
+ENV MPLABXVER=v5.40
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
   apt-get install -y --no-install-recommends apt-utils && \
@@ -10,7 +10,7 @@ RUN apt-get update && \
   && apt-get update -yq \
   && apt-get install -yq --no-install-recommends ca-certificates wget unzip libc6:i386 git \
   libx11-6:i386 libxext6:i386 libstdc++6:i386 libexpat1:i386 \
-  libxext6 libxrender1 libxtst6 libgtk2.0-0 make \
+  libxext6 libxrender1 libxtst6 libgtk2.0-0t64 make \
   && rm -rf /var/lib/apt/lists/*
 
 # Install MPLAB ${MPLABXVER}
@@ -20,11 +20,9 @@ RUN wget https://ww1.microchip.com/downloads/en/DeviceDoc/MPLABX-${MPLABXVER}-li
   -- --unattendedmodeui none --mode unattended \
   && rm -f MPLABX-${MPLABXVER}-linux-installer.sh && \
 #Remove Packs that are not relevant to current changes
-  cd /opt/microchip/mplabx/v5.40/ && \
+  cd /opt/microchip/mplabx/${MPLABXVER}/ && \
   rm -r docs && \
-  rm Uninstall_MPLAB_X_IDE_v5.40 && \
-  rm Uninstall_MPLAB_X_IDE_v5.40.desktop && \
-  rm Uninstall_MPLAB_X_IDE_v5.dat && \
+  rm -f Uninstall_MPLAB_X_IDE_* && \
   cd mplab_platform && rm  -r mplab_ipe && \
   cd ../packs && rm -r arm && \
   mv Microchip/PIC32MX_DFP/ mx_tmp  && \
@@ -47,8 +45,7 @@ RUN wget https://ww1.microchip.com/downloads/en/DeviceDoc/xc32-${XC32VER}-full-i
   ./'PIC32 Legacy Peripheral Libraries.run' --unattendedmodeui none --mode unattended --prefix /opt/microchip/xc32/${XC32VER} && \
   rm pic32Plib
 
-ENV PATH $PATH:/opt/microchip/xc32/${XC32VER}/bin
-ENV PATH $PATH:/opt/microchip/mplabx/${MPLABXVER}/mplab_platform/bin  
+ENV PATH=$PATH:/opt/microchip/xc32/${XC32VER}/bin:/opt/microchip/mplabx/${MPLABXVER}/mplab_platform/bin
 
 COPY build.sh /build.sh
 
